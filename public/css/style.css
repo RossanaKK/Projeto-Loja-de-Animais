@@ -148,6 +148,13 @@ body {
     max-width: 100%;
 }
 
+/* CENTRAR CARTÕES COM LARGURA LIMITADA (EX.: PAINEL DE CONTROLO) */
+.container-loja[style*="max-width: 650px"] {
+    max-width: 650px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
 .container-loja h1 {
     margin: 0 0 1rem;
     font-size: 1.65rem;
@@ -444,25 +451,6 @@ body {
     gap: 8px;
     margin-top: 20px;
     flex-wrap: wrap;
-}
-
-/* PAINEL DE CONTROLO / DASHBOARD NO DESKTOP */
-@media (min-width: 769px) {
-    .app-wrapper > div,
-    .dashboard-box,
-    .painel-box {
-        width: 100%;
-        max-width: 680px;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .app-wrapper > div .button,
-    .app-wrapper > div .btn-loja,
-    .dashboard-box .button,
-    .painel-box .button {
-        width: 100%;
-    }
 }
 
 /* FOOTER */
