@@ -446,6 +446,25 @@ body {
     flex-wrap: wrap;
 }
 
+/* PAINEL DE CONTROLO / DASHBOARD NO DESKTOP */
+@media (min-width: 769px) {
+    .app-wrapper > div,
+    .dashboard-box,
+    .painel-box {
+        width: 100%;
+        max-width: 680px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .app-wrapper > div .button,
+    .app-wrapper > div .btn-loja,
+    .dashboard-box .button,
+    .painel-box .button {
+        width: 100%;
+    }
+}
+
 /* FOOTER */
 .footer-loja {
     position: fixed;
