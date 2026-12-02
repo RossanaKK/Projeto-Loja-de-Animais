@@ -55,14 +55,15 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.type = 'button';
         btn.textContent = label;
         btn.disabled = disabled;
-        btn.className = 'button';
+        btn.className = active ? 'button pagina-ativa' : 'button';
         btn.style.padding = '6px 12px';
         btn.style.fontSize = '0.9rem';
         btn.style.cursor = disabled ? 'not-allowed' : 'pointer';
         btn.style.opacity = disabled ? '0.45' : '1';
+
         if (active) {
-            btn.style.background = '#0f766e';
-            btn.style.color = '#ffffff';
+            btn.style.outline = '2px solid #0f766e';
+            btn.style.fontWeight = 'bold';
         }
 
         if (!disabled) {
@@ -80,6 +81,13 @@ document.addEventListener('DOMContentLoaded', () => {
         paginationContainer.innerHTML = '';
 
         if (totalItems === 0) return;
+
+        paginationContainer.style.display = 'flex';
+        paginationContainer.style.flexWrap = 'wrap';
+        paginationContainer.style.alignItems = 'center';
+        paginationContainer.style.justifyContent = 'center';
+        paginationContainer.style.gap = '8px';
+        paginationContainer.style.marginTop = '16px';
 
         const totalPages = Math.ceil(totalItems / perPage);
 

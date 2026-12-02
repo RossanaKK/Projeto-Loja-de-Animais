@@ -4,33 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Loja de Animais</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v=22">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v=23">
 </head>
-<body style="background: linear-gradient(rgba(250, 248, 245, 0.22), rgba(250, 248, 245, 0.30)), url('{{ asset('img/loja.jpg') }}') center/cover fixed no-repeat;">
+<body>
     <header class="navbar-loja">
         <div class="navbar-container">
-            <a href="{{ url('/') }}" class="brand-logo">🐾 Loja de Animais</a>
+            <a href="{{ route('home') }}" class="brand-logo">🐾 Loja de Animais</a>
 
             <nav class="nav-links">
                 <a href="{{ route('products.index') }}">Catálogo</a>
 
                 @auth
-                    <a href="{{ url('/dashboard') }}">Dashboard</a>
-                    <a href="{{ route('products.index') }}">Produtos</a>
+                    <a href="{{ route('dashboard') }}">Dashboard</a>
                     <a href="{{ route('categories.index') }}">Categorias</a>
-                    @if(!Auth::user()->is_admin)
+                    @if(!Auth::user()?->is_admin)
                         <a href="{{ route('pets.index') }}">Os Meus Animais</a>
                     @endif
                     <a href="{{ route('orders.index') }}">Encomendas</a>
                 @endauth
 
-                <a href="{{ url('/contacto') }}">Contacto</a>
+                <a href="{{ route('contact') }}">Contacto</a>
 
                 @auth
                     <form method="POST" action="{{ route('logout') }}" style="display:inline;">
                         @csrf
                         <button type="submit" class="btn-loja btn-destaque">
-                            Sair ({{ Auth::user()->name }})
+                            Sair ({{ Auth::user()?->name }})
                         </button>
                     </form>
                 @else

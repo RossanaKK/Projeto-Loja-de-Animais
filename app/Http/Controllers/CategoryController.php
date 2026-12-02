@@ -22,7 +22,7 @@ class CategoryController extends Controller
 
     public function create()
     {
-        if (! Auth::user()->is_admin) {
+        if (!Auth::user()?->is_admin) {
             return redirect()->route('categories.index')->with('error', 'Acesso reservado a administradores.');
         }
 
@@ -31,7 +31,7 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
-        if (! Auth::user()->is_admin) {
+        if (!Auth::user()?->is_admin) {
             return redirect()->route('categories.index')->with('error', 'Acesso reservado a administradores.');
         }
 
@@ -40,6 +40,7 @@ class CategoryController extends Controller
         ], [
             'name.required' => 'O nome da categoria é obrigatório.',
             'name.min' => 'O nome da categoria deve ter pelo menos 3 caracteres.',
+            'name.max' => 'O nome da categoria não pode exceder 255 caracteres.',
             'name.unique' => 'Já existe uma categoria com esse nome.',
         ]);
 
@@ -52,7 +53,7 @@ class CategoryController extends Controller
 
     public function edit($id)
     {
-        if (! Auth::user()->is_admin) {
+        if (!Auth::user()?->is_admin) {
             return redirect()->route('categories.index')->with('error', 'Acesso reservado a administradores.');
         }
 
@@ -62,7 +63,7 @@ class CategoryController extends Controller
 
     public function update(Request $request, $id)
     {
-        if (! Auth::user()->is_admin) {
+        if (!Auth::user()?->is_admin) {
             return redirect()->route('categories.index')->with('error', 'Acesso reservado a administradores.');
         }
 
@@ -71,6 +72,7 @@ class CategoryController extends Controller
         ], [
             'name.required' => 'O nome da categoria é obrigatório.',
             'name.min' => 'O nome da categoria deve ter pelo menos 3 caracteres.',
+            'name.max' => 'O nome da categoria não pode exceder 255 caracteres.',
             'name.unique' => 'Já existe outra categoria com esse nome.',
         ]);
 
@@ -83,11 +85,16 @@ class CategoryController extends Controller
 
     public function destroy($id)
     {
-        if (! Auth::user()->is_admin) {
+        if (!Auth::user()?->is_admin) {
             return redirect()->route('categories.index')->with('error', 'Acesso reservado a administradores.');
         }
 
-        $categoria = Category::find($id);
+        $categoria = Category::withCount('products')->findOrFail($id);
+
+        if ($categoria->products_count > 0) {
+            return redirect()->route('categories.index')->with('error', 'Não é possível eliminar uma categoria que possui produtos associados.');
+        }
+
         $categoria->delete();
 
         return redirect()->route('categories.index')->with('success', 'Categoria eliminada com sucesso!');

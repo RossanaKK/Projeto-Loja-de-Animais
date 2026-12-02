@@ -1,10 +1,10 @@
 @extends('layouts.main')
 
 @section('content')
-    <main class="container-loja">
+    <div class="container-loja">
         <div class="cabecalho-seccao">
             <h1>Categorias</h1>
-            @if(Auth::user()->is_admin)
+            @if(Auth::user()?->is_admin)
                 <a href="{{ route('categories.create') }}" class="btn-loja">+ Nova Categoria</a>
             @endif
         </div>
@@ -13,33 +13,41 @@
             <div class="alerta-sucesso">{{ session('success') }}</div>
         @endif
 
-        <div class="tabela-contentor">
+        @if(session('error'))
+            <div class="alerta-erro">{{ session('error') }}</div>
+        @endif
+
+        <div class="table-responsive">
             <table class="tabela-loja">
                 <thead>
                     <tr>
                         <th>Nome da Categoria</th>
                         <th>Nº de Produtos</th>
-                        @if(Auth::user()->is_admin)
-                            <th style="text-align: right;">Ações</th>
+                        @if(Auth::user()?->is_admin)
+                            <th class="col-acoes">Ações</th>
                         @endif
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($categories as $category)
                         <tr>
-                            <td><strong>{{ $category->name }}</strong></td>
                             <td>
-                                <a href="{{ route('products.index', ['category' => $category->id]) }}" class="link-editar">
-                                    {{ $category->products->count() }}
+                                <a href="{{ route('categories.show', $category->id) }}" class="link-produto">
+                                    <strong>{{ $category->name }}</strong>
                                 </a>
                             </td>
-                            @if(Auth::user()->is_admin)
-                                <td style="text-align: right;">
-                                    <a href="{{ route('categories.edit', $category->id) }}" class="link-editar">Editar</a>
-                                    <form action="{{ route('categories.destroy', $category->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Eliminar esta categoria?')">
+                            <td>
+                                <a href="{{ route('categories.products', $category->id) }}">
+                                    {{ $category->products_count ?? $category->products->count() }}
+                                </a>
+                            </td>
+                            @if(Auth::user()?->is_admin)
+                                <td class="col-acoes acoes-links">
+                                    <a href="{{ route('categories.edit', $category->id) }}">Editar</a>
+                                    <form action="{{ route('categories.destroy', $category->id) }}" method="POST" class="form-eliminar" onsubmit="return confirm('Eliminar esta categoria?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="link-eliminar">Eliminar</button>
+                                        <button type="submit" class="btn-eliminar">Eliminar</button>
                                     </form>
                                 </td>
                             @endif
@@ -48,5 +56,5 @@
                 </tbody>
             </table>
         </div>
-    </main>
+    </div>
 @endsection

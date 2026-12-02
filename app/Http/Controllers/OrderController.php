@@ -11,11 +11,16 @@ class OrderController extends Controller
 {
     public function index()
     {
-        if (Auth::user()->is_admin) {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        if ($user->is_admin) {
             $orders = Order::with(['product', 'user'])->orderBy('created_at', 'desc')->get();
         } else {
             $orders = Order::with('product')
-                ->where('user_id', Auth::id())
+                ->where('user_id', $user->id)
                 ->orderBy('created_at', 'desc')
                 ->get();
         }
@@ -25,7 +30,12 @@ class OrderController extends Controller
 
     public function store(Request $request)
     {
-        if (Auth::user()->is_admin) {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        if ($user->is_admin) {
             return redirect()->back()->with('error', 'Os administradores não podem efetuar compras.');
         }
 
@@ -43,7 +53,7 @@ class OrderController extends Controller
         $produto = Product::findOrFail($request->product_id);
 
         $order = new Order();
-        $order->user_id = Auth::id();
+        $order->user_id = $user->id;
         $order->product_id = $produto->id;
         $order->quantity = $request->quantity;
         $order->total_value = $produto->price * $request->quantity;
@@ -54,9 +64,14 @@ class OrderController extends Controller
 
     public function show($id)
     {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
         $order = Order::with(['product', 'user'])->findOrFail($id);
 
-        if (! Auth::user()->is_admin && $order->user_id !== Auth::id()) {
+        if (!$user->is_admin && $order->user_id !== $user->id) {
             return redirect()->route('orders.index')->with('error', 'Não tens permissão para ver esta encomenda.');
         }
 
@@ -65,9 +80,14 @@ class OrderController extends Controller
 
     public function destroy($id)
     {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
         $order = Order::findOrFail($id);
 
-        if (! Auth::user()->is_admin && $order->user_id !== Auth::id()) {
+        if (!$user->is_admin && $order->user_id !== $user->id) {
             return redirect()->route('orders.index')->with('error', 'Não tens permissão para cancelar esta encomenda.');
         }
 

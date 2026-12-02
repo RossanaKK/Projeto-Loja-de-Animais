@@ -10,40 +10,64 @@ use Illuminate\Support\Facades\Auth;
 
 class ProductController extends Controller
 {
-    public function index(Request $request)
+    private function rules(): array
     {
-        return $this->indexByCategory(0, $request);
+        return [
+            'name' => 'required|string|min:3|max:255',
+            'description' => 'nullable|string|max:2000',
+            'price' => 'required|numeric|min:0',
+            'category_id' => 'required|exists:categories,id',
+            'image_file' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
+            'image' => 'nullable|string|max:2048',
+        ];
     }
 
-    public function indexByCategory($id, Request $request = null)
+    private function messages(): array
     {
-        $request = $request ?? request();
-        $categorias = Category::all();
-        $ordem = $request->query('ordem');
-        $pesquisa = $request->query('pesquisa');
-        $categoriaId = $request->query('category', $id);
+        return [
+            'name.required' => 'O nome do produto é obrigatório.',
+            'name.min' => 'O nome do produto deve ter pelo menos 3 caracteres.',
+            'name.max' => 'O nome do produto não pode exceder 255 caracteres.',
+            'description.max' => 'A descrição não pode exceder 2000 caracteres.',
+            'price.required' => 'O preço é obrigatório.',
+            'price.numeric' => 'O preço tem de ser um valor numérico.',
+            'price.min' => 'O preço não pode ser negativo.',
+            'category_id.required' => 'Seleciona uma categoria válida.',
+            'category_id.exists' => 'A categoria escolhida não existe.',
+            'image_file.image' => 'O ficheiro carregado tem de ser uma imagem.',
+            'image_file.mimes' => 'A imagem deve ser do tipo JPEG, JPG, PNG ou WEBP.',
+            'image_file.max' => 'A imagem não pode ultrapassar 2 MB.',
+            'image.max' => 'O URL da imagem é demasiado longo.',
+        ];
+    }
+
+    public function index(Request $request)
+    {
+        return $this->indexByCategory(0,$request);
+    }
+
+    public function indexByCategory($id, Request$request = null)
+    {
+        $request =$request ?? request();
+        $categorias = Category::all();$ordem = $request->query('ordem');$pesquisa = $request->query('pesquisa');$categoriaId = $request->query('category',$id);
 
         $query = Product::with('category');
 
         if ($categoriaId != 0) {
-            $query->where('category_id', $categoriaId);
+            $query->where('category_id',$categoriaId);
         }
 
-        if (!empty($pesquisa)) {
-            $query->where(function ($q) use ($pesquisa) {
-                $q->where('name', 'like', '%' . $pesquisa . '%')
+        if (!empty($pesquisa)) {$query->where(function ($q) use ($pesquisa) {
+                $q->where('name', 'like', '\%' .$pesquisa . '%')
                   ->orWhere('description', 'like', '%' . $pesquisa . '%');
             });
         }
 
-        if ($ordem === 'asc') {
-            $query->orderBy('price', 'asc');
-        } elseif ($ordem === 'desc') {
-            $query->orderBy('price', 'desc');
+        if ($ordem === 'asc') {$query->orderBy('price', 'asc');
+        } elseif ($ordem === 'desc') {$query->orderBy('price', 'desc');
         }
 
-        $produtos = $query->get();
-        $destaque = Product::with('category')->inRandomOrder()->first();
+        $produtos = $query->get();$destaque = Product::with('category')->inRandomOrder()->first();
 
         return view('products.index', [
             'products' => $produtos,
@@ -57,9 +81,7 @@ class ProductController extends Controller
 
     public function show($id)
     {
-        $produto = Product::findOrFail($id);
-        $categoria = Category::find($produto->category_id);
-        $destaque = Product::with('category')->inRandomOrder()->first();
+        $produto = Product::findOrFail($id);$categoria = Category::find($produto->category_id);$destaque = Product::with('category')->inRandomOrder()->first();
 
         return view('products.show', [
             'produto' => $produto,
@@ -84,33 +106,24 @@ class ProductController extends Controller
             return redirect()->route('products.index')->with('error', 'Acesso reservado a administradores.');
         }
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'category_id' => 'required|exists:categories,id',
-            'image_file' => 'nullable|image',
-            'image' => 'nullable|string',
-        ]);
+        $request->validate($this->rules(),$this->messages());
 
-        $imageUrl = $request->image;
+        $imageUrl =$request->image;
 
         if ($request->hasFile('image_file')) {
-            $cloudinary = new Cloudinary(env('CLOUDINARY_URL'));
-            $resultado = $cloudinary->uploadApi()->upload($request->file('image_file')->getRealPath(), [
+            $cloudinary = new Cloudinary(env('CLOUDINARY_URL'));$resultado = $cloudinary->uploadApi()->upload($request->file('image_file')->getRealPath(), [
                 'upload_preset' => 'lojaanimais_preset',
             ]);
-            $imageUrl = $resultado['secure_url'];
+            $imageUrl =$resultado['secure_url'];
         }
 
         $produto = new Product();
-        $produto->name = $request->name;
-        $produto->description = $request->description;
-        $produto->price = $request->price;
-        $produto->category_id = $request->category_id;
-        $produto->image = $imageUrl;
-        $produto->owner_id = Auth::id();
-        $produto->save();
+        $produto->name =$request->name;
+        $produto->description =$request->description;
+        $produto->price =$request->price;
+        $produto->category_id =$request->category_id;
+        $produto->image =$imageUrl;
+        $produto->owner_id = Auth::id();$produto->save();
 
         return redirect()->route('products.index')->with('success', 'Produto criado com sucesso!');
     }
@@ -121,8 +134,7 @@ class ProductController extends Controller
             return redirect()->route('products.index')->with('error', 'Acesso reservado a administradores.');
         }
 
-        $produto = Product::findOrFail($id);
-        $categorias = Category::all();
+        $produto = Product::findOrFail($id);$categorias = Category::all();
 
         return view('products.edit', [
             'produto' => $produto,
@@ -130,35 +142,27 @@ class ProductController extends Controller
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request,$id)
     {
         if (!Auth::user()?->is_admin) {
             return redirect()->route('products.index')->with('error', 'Acesso reservado a administradores.');
         }
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'category_id' => 'required|exists:categories,id',
-            'image_file' => 'nullable|image',
-            'image' => 'nullable|string',
-        ]);
+        $request->validate($this->rules(),$this->messages());
 
         $produto = Product::findOrFail($id);
-        $produto->name = $request->name;
-        $produto->description = $request->description;
-        $produto->price = $request->price;
-        $produto->category_id = $request->category_id;
+        $produto->name =$request->name;
+        $produto->description =$request->description;
+        $produto->price =$request->price;
+        $produto->category_id =$request->category_id;
 
         if ($request->hasFile('image_file')) {
-            $cloudinary = new Cloudinary(env('CLOUDINARY_URL'));
-            $resultado = $cloudinary->uploadApi()->upload($request->file('image_file')->getRealPath(), [
+            $cloudinary = new Cloudinary(env('CLOUDINARY_URL'));$resultado = $cloudinary->uploadApi()->upload($request->file('image_file')->getRealPath(), [
                 'upload_preset' => 'lojaanimais_preset',
             ]);
-            $produto->image = $resultado['secure_url'];
+            $produto->image =$resultado['secure_url'];
         } elseif ($request->filled('image')) {
-            $produto->image = $request->image;
+            $produto->image =$request->image;
         }
 
         $produto->save();
@@ -172,8 +176,7 @@ class ProductController extends Controller
             return redirect()->route('products.index')->with('error', 'Acesso reservado a administradores.');
         }
 
-        $produto = Product::findOrFail($id);
-        $produto->delete();
+        $produto = Product::findOrFail($id);$produto->delete();
 
         return redirect()->route('products.index')->with('success', 'Produto eliminado com sucesso!');
     }
