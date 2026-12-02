@@ -566,6 +566,21 @@ body {
         padding: 0.36rem 0.56rem;
     }
 
+    .hero-inicio,
+    .hero-loja,
+    .seccao-inicial,
+    .home-hero {
+        margin: 2.5rem auto 1rem !important;
+        padding: 1.25rem 1rem;
+    }
+
+    .hero-inicio h1,
+    .cartao-boas-vindas h1,
+    .hero-card h1,
+    .box-boas-vindas h1 {
+        font-size: 1.45rem;
+    }
+
     .container-loja {
         padding: 0.75rem;
     }
