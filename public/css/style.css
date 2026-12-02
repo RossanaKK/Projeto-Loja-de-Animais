@@ -536,7 +536,8 @@ body {
         display: none;
     }
 
-    .tabela-loja tr {
+    /* Cartão de produto (5 colunas: imagem, nome, categoria, preço, ações) */
+    .tabela-loja tr:has(td:nth-child(5)) {
         background-color: var(--cor-cartao-claro);
         backdrop-filter: blur(6px);
         border: 1px solid var(--cor-borda);
@@ -553,28 +554,23 @@ body {
         gap: 0.35rem 0.7rem;
     }
 
-    .tabela-loja tr:last-child {
-        margin-bottom: 0;
-    }
-
-    .tabela-loja td {
+    .tabela-loja tr:has(td:nth-child(5)) td {
         padding: 0;
         border: none;
         width: auto;
         text-align: left !important;
     }
 
-    .tabela-loja td:nth-child(1) {
+    .tabela-loja tr:has(td:nth-child(5)) td:nth-child(1) {
         grid-area: img;
     }
 
-    .tabela-loja td:nth-child(2) {
+    .tabela-loja tr:has(td:nth-child(5)) td:nth-child(2) {
         grid-area: nome;
         min-width: 0;
     }
 
-    /* Categoria e preço dispostos lado a lado sem sobreposição */
-    .tabela-loja td:nth-child(3) {
+    .tabela-loja tr:has(td:nth-child(5)) td:nth-child(3) {
         grid-area: meta;
         display: inline-flex;
         align-items: center;
@@ -584,12 +580,12 @@ body {
         margin-right: 0.65rem;
     }
 
-    .tabela-loja td:nth-child(3)::after {
+    .tabela-loja tr:has(td:nth-child(5)) td:nth-child(3)::after {
         content: "·";
         color: var(--cor-texto-suave);
     }
 
-    .tabela-loja td:nth-child(4) {
+    .tabela-loja tr:has(td:nth-child(5)) td:nth-child(4) {
         grid-area: meta;
         display: inline-flex;
         align-items: center;
@@ -598,11 +594,62 @@ body {
         font-weight: 500;
     }
 
-    .tabela-loja td:nth-child(5) {
+    .tabela-loja tr:has(td:nth-child(5)) td:nth-child(5) {
         grid-area: acoes;
         text-align: right !important;
         padding-top: 0.35rem;
         border-top: 1px solid rgba(229, 231, 235, 0.45);
+    }
+
+    /* Cartão de categoria (3 colunas: nome, nº de produtos, ações) */
+    .tabela-loja tr:not(:has(td:nth-child(5))) {
+        background-color: var(--cor-cartao-claro);
+        backdrop-filter: blur(6px);
+        border: 1px solid var(--cor-borda);
+        border-radius: 10px;
+        padding: 0.7rem 0.8rem;
+        margin-bottom: 0.7rem;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "catnome catqtd"
+            "catacoes catacoes";
+        align-items: center;
+        gap: 0.35rem 0.7rem;
+    }
+
+    .tabela-loja tr:not(:has(td:nth-child(5))) td {
+        padding: 0;
+        border: none;
+        width: auto;
+        text-align: left !important;
+    }
+
+    .tabela-loja tr:not(:has(td:nth-child(5))) td:nth-child(1) {
+        grid-area: catnome;
+        font-weight: 500;
+    }
+
+    .tabela-loja tr:not(:has(td:nth-child(5))) td:nth-child(2) {
+        grid-area: catqtd;
+        font-size: 0.84rem;
+        color: var(--cor-texto-suave);
+        text-align: right !important;
+    }
+
+    .tabela-loja tr:not(:has(td:nth-child(5))) td:nth-child(2)::before {
+        content: "Produtos: ";
+    }
+
+    .tabela-loja tr:not(:has(td:nth-child(5))) td:nth-child(3) {
+        grid-area: catacoes;
+        text-align: right !important;
+        padding-top: 0.35rem;
+        border-top: 1px solid rgba(229, 231, 235, 0.45);
+    }
+
+    .tabela-loja tr:last-child {
+        margin-bottom: 0;
     }
 
     .tabela-loja img,
