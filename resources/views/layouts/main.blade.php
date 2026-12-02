@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Loja de Animais</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v=21">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v=22">
 </head>
 <body style="background: linear-gradient(rgba(250, 248, 245, 0.22), rgba(250, 248, 245, 0.30)), url('{{ asset('img/loja.jpg') }}') center/cover fixed no-repeat;">
     <header class="navbar-loja">
