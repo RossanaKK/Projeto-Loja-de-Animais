@@ -6,7 +6,7 @@
 
     @isset($destaque)
         <div class="destaque-box">
-            <img src="{{ $destaque->image ? (Str::startsWith($destaque->image, 'http') ? $destaque->image : asset($destaque->image)) : asset('img/sem-foto.jpg') }}"
+            <img src="{{ $destaque->image ? (\Illuminate\Support\Str::startsWith($destaque->image, 'http') ? $destaque->image : asset($destaque->image)) : asset('img/sem-foto.jpg') }}"
                  alt="{{ $destaque->name }}"
                  class="destaque-img">
             <div>
@@ -87,7 +87,7 @@
                     <tr data-product-card data-price="{{ $product->price }}" data-name="{{ $product->name }}">
                         <td>
                             @if($product->image)
-                                <img src="{{ Str::startsWith($product->image, 'http') ? $product->image : asset($product->image) }}"
+                                <img src="{{ \Illuminate\Support\Str::startsWith($product->image, 'http') ? $product->image : asset($product->image) }}"
                                      alt="{{ $product->name }}"
                                      class="thumb-produto">
                             @else

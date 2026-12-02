@@ -43,6 +43,7 @@ class ProductController extends Controller
         }
 
         $produtos = $query->get();
+        $destaque = Product::with('category')->inRandomOrder()->first();
 
         return view('products.index', [
             'products' => $produtos,
@@ -50,6 +51,7 @@ class ProductController extends Controller
             'idCategoriaAtiva' => $categoriaId,
             'ordem' => $ordem,
             'pesquisa' => $pesquisa,
+            'destaque' => $destaque,
         ]);
     }
 
@@ -57,10 +59,12 @@ class ProductController extends Controller
     {
         $produto = Product::findOrFail($id);
         $categoria = Category::find($produto->category_id);
+        $destaque = Product::with('category')->inRandomOrder()->first();
 
         return view('products.show', [
             'produto' => $produto,
             'categoria' => $categoria,
+            'destaque' => $destaque,
         ]);
     }
 
