@@ -136,15 +136,15 @@ body {
     color: #111827 !important;
 }
 
-/* PÁGINA INICIAL CENTRADA NUM CARTÃO TRANSLÚCIDO */
+/* PÁGINA INICIAL CENTRADA SOBRE A ZONA DO LENÇO DO CÃO */
 .hero-inicio,
 .hero-loja,
 .seccao-inicial,
 .home-hero {
     max-width: 600px;
     width: 100%;
-    margin: 4.5rem auto;
-    padding: 2.25rem 1.75rem;
+    margin: 11rem auto 0;
+    padding: 1.5rem 1.75rem;
     border-radius: var(--raio-borda);
     background-color: var(--cor-cartao);
     backdrop-filter: blur(8px);
