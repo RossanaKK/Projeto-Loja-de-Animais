@@ -136,16 +136,47 @@ body {
     color: #111827 !important;
 }
 
-/* CARTÃO DE BOAS-VINDAS / PÁGINA INICIAL CENTRADO */
+/* PÁGINA INICIAL CENTRADA NUM CARTÃO TRANSLÚCIDO */
+.hero-inicio,
 .hero-loja,
 .seccao-inicial,
 .home-hero {
-    min-height: calc(100vh - 180px);
+    max-width: 600px;
+    width: 100%;
+    margin: 4.5rem auto;
+    padding: 2.25rem 1.75rem;
+    border-radius: var(--raio-borda);
+    background-color: var(--cor-cartao);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--cor-borda);
+    box-shadow: var(--sombra-suave);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 1.5rem 1rem;
+}
+
+.hero-inicio h1,
+.cartao-boas-vindas h1,
+.hero-card h1,
+.box-boas-vindas h1 {
+    margin: 0 auto 0.75rem;
+    font-size: 1.85rem;
+    font-weight: 600;
+    color: var(--cor-texto);
+    text-align: center;
+}
+
+.hero-inicio p,
+.cartao-boas-vindas p,
+.hero-card p,
+.box-boas-vindas p {
+    margin: 0 auto 1.4rem;
+    max-width: 480px;
+    color: var(--cor-texto-suave);
+    text-align: center;
 }
 
 .cartao-boas-vindas,
@@ -161,25 +192,6 @@ body {
     -webkit-backdrop-filter: blur(8px);
     border: 1px solid var(--cor-borda);
     box-shadow: var(--sombra-suave);
-    text-align: center;
-}
-
-.cartao-boas-vindas h1,
-.hero-card h1,
-.box-boas-vindas h1 {
-    margin: 0 auto 0.75rem;
-    font-size: 1.85rem;
-    font-weight: 600;
-    color: var(--cor-texto);
-    text-align: center;
-}
-
-.cartao-boas-vindas p,
-.hero-card p,
-.box-boas-vindas p {
-    margin: 0 auto 1.35rem;
-    max-width: 480px;
-    color: var(--cor-texto-suave);
     text-align: center;
 }
 
