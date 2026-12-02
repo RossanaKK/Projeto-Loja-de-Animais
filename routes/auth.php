@@ -64,5 +64,5 @@ Route::middleware('auth')->group(function () {
             request()->session()->invalidate();
             request()->session()->regenerateToken();
         }
-        return redirect()->route('products.index');
+        return redirect('/');
     });
