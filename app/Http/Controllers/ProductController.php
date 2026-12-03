@@ -41,33 +41,59 @@ class ProductController extends Controller
         ];
     }
 
-    public function index(Request $request)
+    private function uploadImageToCloudinary(Request $request): string
     {
-        return $this->indexByCategory(0,$request);
+        $cloudinaryUrl = $_ENV['CLOUDINARY_URL']
+            ?? getenv('CLOUDINARY_URL')
+            ?: config('services.cloudinary.url');
+
+        if (!$cloudinaryUrl) {
+            throw new \RuntimeException('A configuração CLOUDINARY_URL não foi encontrada no ambiente.');
+        }
+
+        $cloudinary = new Cloudinary($cloudinaryUrl);
+        $resultado = $cloudinary->uploadApi()->upload(
+            $request->file('image_file')->getRealPath(),
+            ['upload_preset' => 'lojaanimais_preset']
+        );
+
+        return $resultado['secure_url'];
     }
 
-    public function indexByCategory($id, Request$request = null)
+    public function index(Request $request)
     {
-        $request =$request ?? request();
-        $categorias = Category::all();$ordem = $request->query('ordem');$pesquisa = $request->query('pesquisa');$categoriaId = $request->query('category',$id);
+        return $this->indexByCategory(0, $request);
+    }
+
+    public function indexByCategory($id, Request $request = null)
+    {
+        $request = $request ?? request();
+        $categorias = Category::all();
+        $ordem = $request->query('ordem');
+        $pesquisa = $request->query('pesquisa');
+        $categoriaId = $request->query('category', $id);
 
         $query = Product::with('category');
 
         if ($categoriaId != 0) {
-            $query->where('category_id',$categoriaId);
+            $query->where('category_id', $categoriaId);
         }
 
-        if (!empty($pesquisa)) {$query->where(function ($q) use ($pesquisa) {
-                $q->where('name', 'like', '\%' .$pesquisa . '%')
+        if (!empty($pesquisa)) {
+            $query->where(function ($q) use ($pesquisa) {
+                $q->where('name', 'like', '%' . $pesquisa . '%')
                   ->orWhere('description', 'like', '%' . $pesquisa . '%');
             });
         }
 
-        if ($ordem === 'asc') {$query->orderBy('price', 'asc');
-        } elseif ($ordem === 'desc') {$query->orderBy('price', 'desc');
+        if ($ordem === 'asc') {
+            $query->orderBy('price', 'asc');
+        } elseif ($ordem === 'desc') {
+            $query->orderBy('price', 'desc');
         }
 
-        $produtos = $query->get();$destaque = Product::with('category')->inRandomOrder()->first();
+        $produtos = $query->get();
+        $destaque = Product::with('category')->inRandomOrder()->first();
 
         return view('products.index', [
             'products' => $produtos,
@@ -81,7 +107,9 @@ class ProductController extends Controller
 
     public function show($id)
     {
-        $produto = Product::findOrFail($id);$categoria = Category::find($produto->category_id);$destaque = Product::with('category')->inRandomOrder()->first();
+        $produto = Product::findOrFail($id);
+        $categoria = Category::find($produto->category_id);
+        $destaque = Product::with('category')->inRandomOrder()->first();
 
         return view('products.show', [
             'produto' => $produto,
@@ -106,24 +134,22 @@ class ProductController extends Controller
             return redirect()->route('products.index')->with('error', 'Acesso reservado a administradores.');
         }
 
-        $request->validate($this->rules(),$this->messages());
+        $request->validate($this->rules(), $this->messages());
 
-        $imageUrl =$request->image;
+        $imageUrl = $request->image;
 
         if ($request->hasFile('image_file')) {
-            $cloudinary = new Cloudinary(env('CLOUDINARY_URL'));$resultado = $cloudinary->uploadApi()->upload($request->file('image_file')->getRealPath(), [
-                'upload_preset' => 'lojaanimais_preset',
-            ]);
-            $imageUrl =$resultado['secure_url'];
+            $imageUrl = $this->uploadImageToCloudinary($request);
         }
 
         $produto = new Product();
-        $produto->name =$request->name;
-        $produto->description =$request->description;
-        $produto->price =$request->price;
-        $produto->category_id =$request->category_id;
-        $produto->image =$imageUrl;
-        $produto->owner_id = Auth::id();$produto->save();
+        $produto->name = $request->name;
+        $produto->description = $request->description;
+        $produto->price = $request->price;
+        $produto->category_id = $request->category_id;
+        $produto->image = $imageUrl;
+        $produto->owner_id = Auth::id();
+        $produto->save();
 
         return redirect()->route('products.index')->with('success', 'Produto criado com sucesso!');
     }
@@ -134,7 +160,8 @@ class ProductController extends Controller
             return redirect()->route('products.index')->with('error', 'Acesso reservado a administradores.');
         }
 
-        $produto = Product::findOrFail($id);$categorias = Category::all();
+        $produto = Product::findOrFail($id);
+        $categorias = Category::all();
 
         return view('products.edit', [
             'produto' => $produto,
@@ -142,27 +169,24 @@ class ProductController extends Controller
         ]);
     }
 
-    public function update(Request $request,$id)
+    public function update(Request $request, $id)
     {
         if (!Auth::user()?->is_admin) {
             return redirect()->route('products.index')->with('error', 'Acesso reservado a administradores.');
         }
 
-        $request->validate($this->rules(),$this->messages());
+        $request->validate($this->rules(), $this->messages());
 
         $produto = Product::findOrFail($id);
-        $produto->name =$request->name;
-        $produto->description =$request->description;
-        $produto->price =$request->price;
-        $produto->category_id =$request->category_id;
+        $produto->name = $request->name;
+        $produto->description = $request->description;
+        $produto->price = $request->price;
+        $produto->category_id = $request->category_id;
 
         if ($request->hasFile('image_file')) {
-            $cloudinary = new Cloudinary(env('CLOUDINARY_URL'));$resultado = $cloudinary->uploadApi()->upload($request->file('image_file')->getRealPath(), [
-                'upload_preset' => 'lojaanimais_preset',
-            ]);
-            $produto->image =$resultado['secure_url'];
+            $produto->image = $this->uploadImageToCloudinary($request);
         } elseif ($request->filled('image')) {
-            $produto->image =$request->image;
+            $produto->image = $request->image;
         }
 
         $produto->save();
@@ -176,7 +200,8 @@ class ProductController extends Controller
             return redirect()->route('products.index')->with('error', 'Acesso reservado a administradores.');
         }
 
-        $produto = Product::findOrFail($id);$produto->delete();
+        $produto = Product::findOrFail($id);
+        $produto->delete();
 
         return redirect()->route('products.index')->with('success', 'Produto eliminado com sucesso!');
     }
