@@ -41,9 +41,9 @@ class ProductController extends Controller
         ];
     }
 
-    private function uploadImageToCloudinary(Request $request): string
-    {
+    private function uploadImageToCloudinary(Request $request): string {
         $cloudinaryUrl = $_ENV['CLOUDINARY_URL']
+            ?? $_SERVER['CLOUDINARY_URL']
             ?? getenv('CLOUDINARY_URL')
             ?: config('services.cloudinary.url');
 
@@ -51,10 +51,9 @@ class ProductController extends Controller
             throw new \RuntimeException('A configuração CLOUDINARY_URL não foi encontrada no ambiente.');
         }
 
-        $cloudinary = new Cloudinary($cloudinaryUrl);
+        $cloudinary = new Cloudinary(trim($cloudinaryUrl));
         $resultado = $cloudinary->uploadApi()->upload(
-            $request->file('image_file')->getRealPath(),
-            ['upload_preset' => 'lojaanimais_preset']
+            $request->file('image_file')->getRealPath()
         );
 
         return $resultado['secure_url'];
