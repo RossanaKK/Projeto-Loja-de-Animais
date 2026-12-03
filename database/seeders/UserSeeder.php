@@ -18,7 +18,7 @@ class UserSeeder extends Seeder
         $admin->save();
 
         $user = new User();
-        $user->name = 'Cliente Teste';
+        $user->name = 'Cliente';
         $user->email = 'cliente@loja.pt';
         $user->password = Hash::make('password123');
         $user->is_admin = false;
