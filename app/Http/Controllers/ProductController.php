@@ -42,21 +42,40 @@ class ProductController extends Controller
     }
 
     private function uploadImageToCloudinary(Request $request): string {
-        $cloudinaryUrl = $_ENV['CLOUDINARY_URL']
-            ?? $_SERVER['CLOUDINARY_URL']
-            ?? getenv('CLOUDINARY_URL')
-            ?: config('services.cloudinary.url');
+        $cloudName = $_ENV['CLOUDINARY_CLOUD_NAME']
+            ?? $_SERVER['CLOUDINARY_CLOUD_NAME']
+            ?? getenv('CLOUDINARY_CLOUD_NAME')
+            ?: 'sq7wwhbx';
 
-        if (!$cloudinaryUrl) {
-            throw new \RuntimeException('A configuração CLOUDINARY_URL não foi encontrada no ambiente.');
+        $url = "https://api.cloudinary.com/v1_1/{$cloudName}/image/upload";
+
+        $ch = curl_init();
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $url,
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POSTFIELDS => [
+                'file' => new \CURLFile($request->file('image_file')->getRealPath()),
+                'upload_preset' => 'lojaanimais_preset',
+            ],
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+
+        if ($response === false || $httpCode >= 400) {
+            throw new \RuntimeException("Falha no upload para o Cloudinary (HTTP {$httpCode}): {$curlError} {$response}");
         }
 
-        $cloudinary = new Cloudinary(trim($cloudinaryUrl));
-        $resultado = $cloudinary->uploadApi()->upload(
-            $request->file('image_file')->getRealPath()
-        );
+        $data = json_decode($response, true);
 
-        return $resultado['secure_url'];
+        if (empty($data['secure_url'])) {
+            throw new \RuntimeException('O Cloudinary não devolveu o URL seguro da imagem.');
+        }
+
+        return $data['secure_url'];
     }
 
     public function index(Request $request)
