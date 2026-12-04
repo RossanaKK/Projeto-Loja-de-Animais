@@ -10,18 +10,22 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = new User();
-        $admin->name = 'Administrador';
-        $admin->email = 'admin@loja.pt';
-        $admin->password = Hash::make('password123');
-        $admin->is_admin = true;
-        $admin->save();
+        User::updateOrCreate(
+            ['email' => 'admin@lojaanimais.pt'],
+            [
+                'name' => 'Administrador',
+                'password' => Hash::make('password123'),
+                'is_admin' => true,
+            ]
+        );
 
-        $user = new User();
-        $user->name = 'Cliente';
-        $user->email = 'cliente@loja.pt';
-        $user->password = Hash::make('password123');
-        $user->is_admin = false;
-        $user->save();
+        User::updateOrCreate(
+            ['email' => 'cliente@lojaanimais.pt'],
+            [
+                'name' => 'Cliente',
+                'password' => Hash::make('password123'),
+                'is_admin' => false,
+            ]
+        );
     }
 }
